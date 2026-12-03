@@ -73,6 +73,11 @@
     footerText3: document.getElementById('footer-text-3'),
     footerRepoLink: document.getElementById('footer-repo-link'),
     footerNavLinks: document.getElementById('footer-nav-links'),
+    bugReportHeaderBtn: document.getElementById('bug-report-header-btn'),
+    footerBugReportBtn: document.getElementById('footer-bug-report-btn'),
+    bugReportModal: document.getElementById('bug-report-modal'),
+    bugReportBody: document.getElementById('bug-report-body'),
+    bugReportClose: document.getElementById('bug-report-close'),
     btnScrollTop: document.getElementById('btn-scroll-top'),
     scrollTopText: document.getElementById('scroll-top-text')
   };
@@ -144,6 +149,7 @@
       footerText2: "Autor hry: Emiliano Sciarra | Vývoj: daVinci Games / dV Giochi & Albi.",
       footerText3: "Tato nezávislá fanouškovská webová aplikace (BANG! Companion) slouží jako herní asistent a pravidlový průvodce pro pohodlné hraní u stolu.",
       footerRepo: "Repozitář na GitHubu",
+      footerBugReport: "Nahlásit chybu",
       footerNav: '<a href="#pravidla">Pravidla</a> • <a href="#faq">FAQ</a> • <a href="#katalog">Karty</a>',
       scrollTopText: "Nahoru",
       scrollTopTitle: "Zpět nahoru"
@@ -189,6 +195,7 @@
       footerText2: "Game Author: Emiliano Sciarra | Publishing: daVinci Games / dV Giochi & Albi.",
       footerText3: "This independent fan-made companion web application provides tabletop assistance, card encyclopedia and rules lookup.",
       footerRepo: "GitHub Repository",
+      footerBugReport: "Report a Bug",
       footerNav: '<a href="#pravidla">Rules</a> • <a href="#faq">FAQ</a> • <a href="#katalog">Cards</a>',
       scrollTopText: "Top",
       scrollTopTitle: "Scroll to top"
@@ -419,12 +426,17 @@
     if (els.faqMainLead) els.faqMainLead.textContent = t.faqMainLead;
     if (els.faqSearch) els.faqSearch.placeholder = t.faqSearchPlaceholder;
 
-    // Footer
+    // Footer & Bug Report Triggers
     if (els.footerText1) els.footerText1.innerHTML = `<strong>${t.footerText1}</strong>`;
     if (els.footerText2) els.footerText2.textContent = t.footerText2;
     if (els.footerText3) els.footerText3.textContent = t.footerText3;
     if (els.footerRepoLink) els.footerRepoLink.textContent = t.footerRepo;
+    if (els.footerBugReportBtn) els.footerBugReportBtn.textContent = t.footerBugReport;
     if (els.footerNavLinks) els.footerNavLinks.innerHTML = t.footerNav;
+    if (els.bugReportHeaderBtn) {
+      els.bugReportHeaderBtn.title = t.footerBugReport;
+      els.bugReportHeaderBtn.setAttribute('aria-label', t.footerBugReport);
+    }
 
     // Scroll to Top Button
     if (els.btnScrollTop) {
@@ -1106,6 +1118,250 @@
     els.cardModal.classList.remove('has-image');
     document.body.style.overflow = '';
     state.selectedCard = null;
+  }
+
+  // =========================================================================
+  // BUG REPORT DIALOG (GitHub Issues Prefilled + Clipboard Copy)
+  // =========================================================================
+  function escapeBugHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getBugContextInfo() {
+    const isEn = state.lang === 'en';
+    const tabLabels = {
+      katalog: isEn ? 'Card Catalog' : 'Katalog karet',
+      pravidla: isEn ? 'Rules' : 'Pravidla',
+      faq: 'FAQ',
+      'tah-hrace': isEn ? 'Player Turn' : 'Tah hráče',
+      pomocnik: isEn ? 'Quick Helper' : 'Rychlý pomocník',
+      nastroje: isEn ? 'Game Tools' : 'Herní nástroje'
+    };
+    const activeTabLabel = tabLabels[state.activeTab] || state.activeTab;
+    let defaultLocation = activeTabLabel;
+    if (state.activeTab === 'nastroje' && state.activeTool) {
+      const toolBtn = document.querySelector(`#tools-subnav [data-tool="${state.activeTool}"]`);
+      const toolName = toolBtn ? toolBtn.textContent.trim() : state.activeTool;
+      defaultLocation = `${activeTabLabel} — ${toolName}`;
+    } else if (state.selectedCard) {
+      const cName = isEn ? (state.selectedCard.nameEn || state.selectedCard.name) : state.selectedCard.name;
+      defaultLocation = `${activeTabLabel} — ${cName}`;
+    }
+
+    const theme = document.documentElement.getAttribute('data-theme') || 'light';
+    const envLines = [
+      `Tab: ${state.activeTab}${state.activeTab === 'nastroje' ? ` (${state.activeTool})` : ''}`,
+      `Language: ${state.lang.toUpperCase()} | Theme: ${theme}`,
+      `Viewport: ${window.innerWidth}x${window.innerHeight}`,
+      `Browser: ${navigator.userAgent}`
+    ];
+
+    return {
+      defaultLocation,
+      envText: envLines.join('\n')
+    };
+  }
+
+  function buildBugReportPayload(formValues, envText, isEn) {
+    const categoryLabels = {
+      app: 'Chyba v aplikaci / UI / Nástrojích (App / UI / Tools bug)',
+      rules: 'Chyba v pravidlech nebo FAQ (Rules / FAQ error)',
+      card: 'Chyba na kartě / v katalogu (Card / Catalog error)',
+      i18n: 'Chyba překladu CZ / EN (Translation issue)',
+      idea: 'Návrh na vylepšení (Feature suggestion)'
+    };
+    const isIdea = formValues.category === 'idea';
+    const prefix = isIdea ? 'Idea' : 'Bug';
+    const title = `[${prefix}]: ${formValues.summary.trim()}`;
+    const catText = categoryLabels[formValues.category] || formValues.category;
+    const locText = formValues.location.trim() || (isEn ? 'Not specified' : 'Neuvedeno');
+    const stepsText = formValues.steps.trim() || (isEn ? 'Not specified' : 'Neuvedeno');
+
+    const body = [
+      '### Kategorie chyby / Category',
+      catText,
+      '',
+      '### Kde k chybě došlo / Location',
+      locText,
+      '',
+      '### Popis chyby / Description',
+      formValues.description.trim(),
+      '',
+      '### Kroky k reprodukci / Steps to reproduce',
+      stepsText,
+      '',
+      '### Zařízení a kontext / Environment',
+      '```',
+      envText,
+      '```'
+    ].join('\n');
+
+    const params = new URLSearchParams({
+      title,
+      body,
+      labels: isIdea ? 'enhancement' : 'bug'
+    });
+
+    return {
+      title,
+      body,
+      githubUrl: `https://github.com/carlos1888/bang-pravidla/issues/new?${params.toString()}`
+    };
+  }
+
+  function closeBugReportModal() {
+    if (!els.bugReportModal) return;
+    if (typeof els.bugReportModal.close === 'function' && els.bugReportModal.open) {
+      els.bugReportModal.close();
+    } else {
+      els.bugReportModal.removeAttribute('open');
+    }
+  }
+
+  function openBugReportModal() {
+    if (!els.bugReportModal || !els.bugReportBody) return;
+    const isEn = state.lang === 'en';
+    const ctx = getBugContextInfo();
+
+    els.bugReportBody.innerHTML = `
+      <h1 id="bug-report-title" class="bug-dialog-title">
+        ${isEn ? 'Report a Bug or Suggestion' : 'Nahlásit chybu nebo vylepšení'}
+      </h1>
+      <p class="bug-dialog-lead">
+        ${isEn
+          ? 'Found wrong card text, a rule typo, or a UI bug? Fill out the form below to open a pre-filled GitHub Issue, or copy the report text.'
+          : 'Našli jste chybu v pravidlech, překlep u karty nebo problém v aplikaci? Vyplňte formulář — otevře se předvyplněné GitHub Issue, případně si text zkopírujte.'}
+      </p>
+
+      <form id="bug-report-form" class="bug-report-form">
+        <div class="bug-form-group">
+          <label for="bug-report-category">${isEn ? 'Issue Type' : 'Typ hlášení'}</label>
+          <select id="bug-report-category" name="category" autofocus>
+            <option value="app">${isEn ? 'App / UI / Game Tools Bug' : 'Chyba v aplikaci / UI / Nástrojích'}</option>
+            <option value="rules">${isEn ? 'Rules or FAQ Error' : 'Chyba v pravidlech nebo FAQ'}</option>
+            <option value="card">${isEn ? 'Card / Catalog Data Error' : 'Chyba na kartě / v katalogu'}</option>
+            <option value="i18n">${isEn ? 'CZ / EN Translation Issue' : 'Chyba překladu CZ / EN'}</option>
+            <option value="idea">${isEn ? 'Feature Suggestion' : 'Návrh na vylepšení'}</option>
+          </select>
+        </div>
+
+        <div class="bug-form-group">
+          <label for="bug-report-summary">${isEn ? 'Short Summary *' : 'Stručný název chyby *'}</label>
+          <input type="text" id="bug-report-summary" name="summary" required maxlength="120"
+            placeholder="${isEn ? 'e.g. Barrel ruling typo or broken filter on mobile' : 'např. Překlep u karty Barel nebo rozbitý filtr na mobilu'}">
+        </div>
+
+        <div class="bug-form-group">
+          <label for="bug-report-location">${isEn ? 'Where did it happen?' : 'Kde k chybě došlo?'}</label>
+          <input type="text" id="bug-report-location" name="location" value="${escapeBugHtml(ctx.defaultLocation)}"
+            placeholder="${isEn ? 'Tab, card name, or tool' : 'Záložka, název karty nebo nástroje'}">
+        </div>
+
+        <div class="bug-form-group">
+          <label for="bug-report-description">${isEn ? 'Description *' : 'Popis chyby *'}</label>
+          <textarea id="bug-report-description" name="description" rows="4" required
+            placeholder="${isEn ? 'Describe what happened and what you expected...' : 'Popište, co se stalo a jak by to mělo fungovat...'}"></textarea>
+        </div>
+
+        <div class="bug-form-group">
+          <label for="bug-report-steps">${isEn ? 'Steps to Reproduce (optional)' : 'Kroky k reprodukci (volitelné)'}</label>
+          <textarea id="bug-report-steps" name="steps" rows="2"
+            placeholder="${isEn ? '1. Open... 2. Click...' : '1. Otevřete... 2. Klikněte na...'}"></textarea>
+        </div>
+
+        <details class="bug-context-details">
+          <summary>${isEn ? 'Automatically attached technical context' : 'Automaticky přiložený technický kontext'}</summary>
+          <pre class="bug-context-pre">${escapeBugHtml(ctx.envText)}</pre>
+        </details>
+
+        <div id="bug-report-status" class="bug-status-msg" aria-live="polite"></div>
+
+        <div class="bug-actions-row">
+          <button type="submit" class="btn-primary">
+            ${isEn ? 'Open in GitHub Issues' : 'Otevřít v GitHub Issues'}
+          </button>
+          <button type="button" id="bug-report-copy-btn" class="btn-secondary">
+            ${isEn ? 'Copy Report' : 'Zkopírovat hlášení'}
+          </button>
+          <button type="button" id="bug-report-cancel-btn" class="btn-secondary" style="margin-left: auto;">
+            ${isEn ? 'Cancel' : 'Zrušit'}
+          </button>
+        </div>
+      </form>
+    `;
+
+    const form = document.getElementById('bug-report-form');
+    const copyBtn = document.getElementById('bug-report-copy-btn');
+    const cancelBtn = document.getElementById('bug-report-cancel-btn');
+    const statusEl = document.getElementById('bug-report-status');
+
+    const readFormValues = () => ({
+      category: document.getElementById('bug-report-category').value,
+      summary: document.getElementById('bug-report-summary').value,
+      location: document.getElementById('bug-report-location').value,
+      description: document.getElementById('bug-report-description').value,
+      steps: document.getElementById('bug-report-steps').value
+    });
+
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!form.reportValidity()) return;
+        const payload = buildBugReportPayload(readFormValues(), ctx.envText, isEn);
+        window.open(payload.githubUrl, '_blank', 'noopener,noreferrer');
+        if (statusEl) {
+          statusEl.textContent = isEn
+            ? '✓ GitHub Issue form opened in a new tab.'
+            : '✓ Formulář GitHub Issue byl otevřen v nové záložce.';
+        }
+      });
+    }
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        const vals = readFormValues();
+        if (!vals.summary.trim() || !vals.description.trim()) {
+          if (form) form.reportValidity();
+          return;
+        }
+        const payload = buildBugReportPayload(vals, ctx.envText, isEn);
+        const fullText = `# ${payload.title}\n\n${payload.body}`;
+        try {
+          await navigator.clipboard.writeText(fullText);
+        } catch (_) {
+          const ta = document.createElement('textarea');
+          ta.value = fullText;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (_e) {}
+          document.body.removeChild(ta);
+        }
+        if (statusEl) {
+          statusEl.textContent = isEn
+            ? '✓ Report copied to clipboard!'
+            : '✓ Hlášení zkopírováno do schránky!';
+        }
+      });
+    }
+
+    if (cancelBtn) {
+      cancelBtn.addEventListener('click', closeBugReportModal);
+    }
+
+    if (typeof els.bugReportModal.showModal === 'function') {
+      if (!els.bugReportModal.open) {
+        els.bugReportModal.showModal();
+      }
+    } else {
+      els.bugReportModal.setAttribute('open', '');
+    }
   }
 
   // =========================================================================
@@ -7206,10 +7462,40 @@
       });
     }
 
+    if (els.bugReportHeaderBtn) {
+      els.bugReportHeaderBtn.addEventListener('click', openBugReportModal);
+    }
+    if (els.footerBugReportBtn) {
+      els.footerBugReportBtn.addEventListener('click', openBugReportModal);
+    }
+    if (els.bugReportClose) {
+      els.bugReportClose.addEventListener('click', closeBugReportModal);
+    }
+    if (els.bugReportModal && !('closedBy' in HTMLDialogElement.prototype)) {
+      const isOutsideDialog = (e, dialog) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutsideBugDialog = false;
+      els.bugReportModal.addEventListener('pointerdown', (e) => {
+        pressedOutsideBugDialog = isOutsideDialog(e, els.bugReportModal);
+      });
+      els.bugReportModal.addEventListener('pointerup', (e) => {
+        if (pressedOutsideBugDialog && isOutsideDialog(e, els.bugReportModal)) {
+          closeBugReportModal();
+        }
+        pressedOutsideBugDialog = false;
+      });
+    }
+
     document.addEventListener('keydown', (e) => {
+      const activeTag = document.activeElement ? document.activeElement.tagName : '';
+      const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag) || (document.activeElement && document.activeElement.isContentEditable);
       if (e.key === 'Escape') {
-        closeCardModal();
-      } else if (e.key === '/' && document.activeElement !== els.globalSearch && document.activeElement !== els.faqSearch) {
+        if (els.cardModal && els.cardModal.classList.contains('active')) {
+          closeCardModal();
+        }
+      } else if (e.key === '/' && !isTyping) {
         e.preventDefault();
         if (els.globalSearch) {
           els.globalSearch.focus();

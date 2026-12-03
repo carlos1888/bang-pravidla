@@ -1,0 +1,55 @@
+name: "🐞 Nahlásit chybu / Bug Report"
+description: "Nahlaste chybu v aplikaci, pravidlech, kartách nebo překladu / Report a bug in the app, rules, cards, or translation"
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Děkujeme za nahlášení chyby v **BANG! Companion**! Popište prosím problém níže (česky nebo anglicky).
+        Thanks for reporting an issue in **BANG! Companion**! Please describe the problem below.
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: "Kategorie chyby / Category"
+      options:
+        - "Chyba v aplikaci / UI / Nástrojích (App / UI / Tools bug)"
+        - "Chyba v pravidlech nebo FAQ (Rules / FAQ error)"
+        - "Chyba na kartě / v katalogu (Card / Catalog error)"
+        - "Chyba překladu CZ / EN (Translation issue)"
+        - "Návrh na vylepšení (Feature suggestion)"
+    validations:
+      required: true
+
+  - type: input
+    id: location
+    attributes:
+      label: "Kde k chybě došlo / Location"
+      description: "Záložka, název karty, sekce pravidel nebo herní nástroj (např. Katalog karet, Dynamit, Kalkulačka vzdálenosti)."
+      placeholder: "např. Katalog karet — Barel / Kalkulačka vzdálenosti"
+
+  - type: textarea
+    id: description
+    attributes:
+      label: "Popis chyby / Description"
+      description: "Popište, co se stalo a co jste očekávali."
+      placeholder: "Co nefunguje nebo je špatně?"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Kroky k reprodukci / Steps to reproduce (volitelné)"
+      placeholder: |
+        1. Otevřete záložku...
+        2. Klikněte na...
+        3. Objeví se chyba...
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: "Zařízení a kontext / Environment (volitelné)"
+      description: "Prohlížeč, zařízení (mobil/PC), jazyk (CZ/EN) a motiv."
+      placeholder: "např. iPhone Safari, CZ, tmavý režim"
