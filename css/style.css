@@ -677,6 +677,14 @@ main.app-main {
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
+.filter-select::picker-icon {
+  display: none;
+}
+
+.filter-select::-ms-expand {
+  display: none;
+}
+
 .filter-select:hover {
   border-color: var(--color-brown);
   background-color: var(--bg-secondary);
@@ -1687,10 +1695,15 @@ dialog.bug-dialog::backdrop {
 }
 
 /* Rules Table */
+.rules-article .table-responsive {
+  margin: 1rem 0;
+}
+
 .rules-table {
   width: 100%;
+  min-width: 440px;
   border-collapse: collapse;
-  margin: 1rem 0;
+  margin: 0;
   font-size: 0.95rem;
 }
 
@@ -1698,6 +1711,8 @@ dialog.bug-dialog::backdrop {
   padding: 0.75rem 1rem;
   border: 1px solid var(--border-color);
   text-align: left;
+  word-break: normal;
+  overflow-wrap: normal;
 }
 
 .rules-table th {
@@ -3680,12 +3695,8 @@ footer.app-footer {
     gap: 2px;
     flex-shrink: 0;
     margin-left: auto;
-    padding: 2px 4px;
+    padding: 2px 5px;
     border-radius: 9999px;
-  }
-
-  #bug-report-header-btn {
-    display: none;
   }
 
   .header-divider {
@@ -3700,12 +3711,13 @@ footer.app-footer {
   }
 
   .lang-btn {
-    padding: 0.18rem 0.42rem;
-    font-size: 0.74rem;
+    padding: 0.16rem 0.38rem;
+    font-size: 0.72rem;
   }
 
   #sound-toggle,
-  #theme-toggle {
+  #theme-toggle,
+  #bug-report-header-btn {
     order: unset;
     padding: 0;
     width: 26px;
@@ -4409,7 +4421,21 @@ footer.app-footer {
 
   .bang-table thead th,
   .bang-table tbody td {
-    padding: 0.6rem 0.75rem;
+    padding: 0.55rem 0.65rem;
+    word-break: normal;
+    overflow-wrap: normal;
+  }
+
+  .rules-table {
+    font-size: 0.84rem;
+    min-width: 420px;
+  }
+
+  .rules-table th,
+  .rules-table td {
+    padding: 0.5rem 0.65rem;
+    word-break: normal;
+    overflow-wrap: normal;
   }
 
   /* --- Modal Dialog --- */
@@ -4510,41 +4536,114 @@ footer.app-footer {
   .symbols-grid {
     grid-template-columns: 1fr 1fr;
   }
+
+  .tool-card-box {
+    padding: 0.95rem 0.72rem;
+  }
+
+  .saloon-table-container {
+    padding: 0.9rem 0.35rem;
+    border-width: 3px;
+  }
+
+  .timer-mode-dock {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 14px;
+  }
+
+  .btn-timer-mode {
+    flex: 1 1 120px;
+    padding: 0.48rem 0.7rem;
+    font-size: 0.84rem;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .timer-sec-dock {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 14px;
+  }
+
+  .btn-turn-sec {
+    padding: 0.34rem 0.62rem;
+    font-size: 0.82rem;
+  }
+
+  .turn-stepper-track {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    justify-content: center;
+    gap: 0.38rem;
+    padding: 6px;
+  }
+
+  .turn-step-pill {
+    flex: 1 1 calc(33.33% - 0.4rem);
+    min-width: 88px;
+    padding: 0.45rem 0.35rem;
+  }
+
+  .tool-inner-subtabs .tool-subnav-btn {
+    flex: 1 1 130px;
+    white-space: normal;
+    text-align: center;
+    font-size: 0.85rem;
+    padding: 0.48rem 0.7rem;
+    line-height: 1.25;
+  }
 }
 
-@media (max-width: 380px) {
+@media (max-width: 440px) {
   header.app-header {
-    padding: 0.4rem 0.5rem 0.3rem;
+    padding: 0.45rem 0.5rem 0.35rem;
   }
   .brand {
-    gap: 0.35rem;
-    max-width: calc(100% - 96px);
+    gap: 0.32rem;
+    max-width: calc(100% - 158px);
+    min-width: 0;
   }
   .brand-logo {
-    height: 28px;
-    max-width: 44px;
+    height: 23px;
+    max-width: 42px;
   }
   .brand-titles h1 {
-    font-size: 0.82rem;
+    font-size: 0.86rem;
     line-height: 1.12;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .header-controls {
-    gap: 0.25rem;
+    gap: 2px;
+    padding: 2px 4px;
   }
   .lang-btn {
-    padding: 0.18rem 0.38rem;
-    font-size: 0.72rem;
+    padding: 0.16rem 0.34rem;
+    font-size: 0.7rem;
   }
   #sound-toggle,
-  #theme-toggle {
-    min-width: 29px;
-    height: 27px;
-    font-size: 0.85rem;
-    padding: 0.2rem 0.35rem;
+  #theme-toggle,
+  #bug-report-header-btn {
+    width: 25px;
+    height: 25px;
+    min-width: 25px;
+    padding: 0;
   }
-  #sound-icon {
+  #sound-toggle svg,
+  #theme-toggle svg,
+  #bug-report-header-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+  .nav-tab {
+    padding: 0.44rem 0.78rem;
     font-size: 0.85rem;
-    line-height: 1;
   }
 }
 
@@ -4629,17 +4728,18 @@ footer.app-footer {
 
 @media (max-width: 768px) {
   .btn-scroll-top {
-    bottom: 1.25rem;
-    right: 1rem;
-    width: 46px;
-    height: 46px;
+    bottom: 0.85rem;
+    right: 0.75rem;
+    width: 40px;
+    height: 40px;
     padding: 0;
     border-radius: 50%;
+    opacity: 0.9;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
   }
 
   .scroll-top-arrow {
-    font-size: 1.15rem;
+    font-size: 1rem;
   }
 
   .scroll-top-text {
@@ -5229,6 +5329,15 @@ button.btn-western-danger:active {
   position: relative;
 }
 
+.tool-inner-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid var(--border-color);
+  padding-bottom: 0.75rem;
+}
+
 [data-theme="dark"] .tool-card-box {
   background: radial-gradient(ellipse at 50% 15%, #2a1910 0%, #1f120b 60%, #170d07 100%);
   border-color: #6d3f21;
@@ -5547,7 +5656,7 @@ button.btn-western-danger:active {
 
 .events-dual-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   gap: 1.5rem;
   width: 100%;
   max-width: 1150px;

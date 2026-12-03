@@ -1489,6 +1489,7 @@
           sheriffPct: 0,
           outlawPct: 0,
           renegadePct: 0,
+          ironhorsePct: 0,
           topMvp: []
         };
       }

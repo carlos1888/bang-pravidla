@@ -1663,6 +1663,16 @@
       </section>
     `).join('');
 
+    // Ensure every rules table is wrapped in a touch-scrollable .table-responsive container
+    els.rulesContentTarget.querySelectorAll('table.rules-table').forEach(tbl => {
+      if (tbl.parentElement && !tbl.parentElement.classList.contains('table-responsive')) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'table-responsive';
+        tbl.parentNode.insertBefore(wrapper, tbl);
+        wrapper.appendChild(tbl);
+      }
+    });
+
     // Attach back to TOC event listeners
     els.rulesContentTarget.querySelectorAll('.btn-back-to-toc').forEach(btn => {
       btn.addEventListener('click', (e) => {
@@ -4214,7 +4224,7 @@
                   <div class="event-deck-column-title">☀️ ${isEn ? 'Sheriff Deck (Rounds)' : 'Balíček Šerifa (Kola hry)'}</div>
                   <div class="event-deck-column-subtitle">${isEn ? 'Sheriff reveals a new event at the start of each round (from Round 2). Climax card at bottom.' : 'Šerif otáčí na začátku každého kola hry od 2. kola. Finální karta je zamíchána dospodu.'}</div>
                   <div style="margin-top: 0.35rem;">
-                    <select id="sheriff-variant-select" class="filter-select" style="width: 100%; font-size: 0.88rem; padding: 0.35rem 0.5rem;">
+                    <select id="sheriff-variant-select" class="filter-select" style="width: 100%; font-size: 0.88rem; padding: 0.45rem 2.25rem 0.45rem 0.75rem;">
                       <option value="both-official" ${eventDeckState.sheriffVariant === 'both-official' ? 'selected' : ''}>☀️💀 ${isEn ? 'High Noon & Fistful (Official: 13 cards)' : 'Pravé poledne & Fistful (Oficiální: 13 karet)'}</option>
                       <option value="both-full" ${eventDeckState.sheriffVariant === 'both-full' ? 'selected' : ''}>☀️💀 ${isEn ? 'High Noon & Fistful (Marathon: 27 cards)' : 'Pravé poledne & Fistful (Maraton: 27 karet)'}</option>
                       <option value="high-noon" ${eventDeckState.sheriffVariant === 'high-noon' ? 'selected' : ''}>☀️ ${isEn ? 'High Noon only (13 cards)' : 'Pouze Pravé poledne (13 karet)'}</option>
@@ -5055,7 +5065,7 @@
         </div>
 
         <!-- VIEW SWITCHER (NO ICONS in subnav) -->
-        <div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem; border-bottom: 2px solid var(--border-color); padding-bottom: 0.75rem;">
+        <div class="tool-inner-subtabs">
           <button type="button" class="tool-subnav-btn ${matchTrackerState.activeView === 'matches' ? 'active' : ''} btn-switch-match-view" data-view="matches" style="font-size: 0.95rem; padding: 0.5rem 1.15rem; cursor: pointer; border-radius: 8px;">
             ${isEn ? 'Match History & Stats' : 'Zápisník partií & Statistiky'}
           </button>
@@ -6958,7 +6968,7 @@
         </div>
 
         <!-- SUBTAB SWITCHER (NO ICONS per rule) -->
-        <div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem; border-bottom: 2px solid var(--border-color); padding-bottom: 0.75rem;">
+        <div class="tool-inner-subtabs">
           <button type="button" class="tool-subnav-btn ${miniGamesState.activeSubTab === 'roulette' ? 'active' : ''} btn-minigame-tab" data-minigame="roulette" style="font-size: 0.95rem; padding: 0.5rem 1.15rem; cursor: pointer; border-radius: 8px;">
             ${isEn ? 'Russian Roulette (Colt .45)' : 'Ruská ruleta (Colt .45)'}
           </button>
